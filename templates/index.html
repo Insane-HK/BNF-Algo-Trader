@@ -1,0 +1,238 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard — Bank Nifty Algo{% endblock %}
+
+{% block body_attrs %}data-demo-mode="{{ demo_mode|yesno:'true,false' }}"{% endblock %}
+
+{% block navbar %}
+<nav class="navbar">
+    <div class="navbar__brand">
+        <div class="navbar__brand-icon">⚡</div>
+        BNF AlgoTrader
+    </div>
+    <div class="navbar__actions">
+        <div class="navbar__user">
+            <div class="navbar__user-avatar">{{ user.username.0|upper }}</div>
+            <span>{{ user.username }}</span>
+        </div>
+        <a href="/logout/" class="btn btn--ghost">Logout</a>
+    </div>
+</nav>
+{% endblock %}
+
+{% block content %}
+<main class="dashboard">
+    {% if demo_mode %}
+    <div class="demo-banner">
+        ⚠️ <strong>Demo Mode</strong> — Displaying simulated trading data. No real trades are being executed.
+    </div>
+    {% endif %}
+
+    <!-- Stats Row -->
+    <div class="stats-row">
+        <div class="card stat-card animate-in">
+            <div class="stat-card__value" id="stat-total-trades">{{ total_trades }}</div>
+            <div class="stat-card__label">Total Trades</div>
+        </div>
+        <div class="card stat-card animate-in">
+            <div class="stat-card__value" id="stat-active" style="color: var(--accent-green);">{{ active_trades }}</div>
+            <div class="stat-card__label">Active Now</div>
+        </div>
+        <div class="card stat-card animate-in">
+            <div class="stat-card__value" id="stat-pnl" style="color: var(--accent-green);">{{ total_pnl }}</div>
+            <div class="stat-card__label">Total P&L</div>
+        </div>
+        <div class="card stat-card animate-in">
+            <div class="stat-card__value" id="stat-win-rate">{{ win_rate }}</div>
+            <div class="stat-card__label">Win Rate</div>
+        </div>
+    </div>
+
+    <!-- Status Bar -->
+    <div class="dashboard__status-bar">
+        <div class="status-indicator">
+            <span class="status-dot{% if not session_active %} status-dot--inactive{% endif %}"></span>
+            <span class="status-label">{% if session_active %}Session Active{% else %}Session Idle{% endif %}</span>
+        </div>
+        <div class="controls-bar">
+            <button id="kill-switch-btn" class="btn btn--danger" type="button">
+                🛑 Kill Switch
+            </button>
+            <button id="shutdown-btn" class="btn btn--ghost" type="button">
+                ⏻ Server On/Off
+            </button>
+        </div>
+    </div>
+
+    <!-- Trade Entry Form -->
+    <form method="POST" action="/dashboard/" id="trade-form">
+        {% csrf_token %}
+        <div class="dashboard__grid">
+            <!-- Call Entry -->
+            <div class="card animate-in">
+                <div class="card__header">
+                    <h3 class="card__title">📈 Call Entry Setup</h3>
+                    <span class="card__badge card__badge--call">LONG</span>
+                </div>
+                <div class="form-group">
+                    <label for="long_entry_trigger">Trigger Level</label>
+                    <input type="number" step="0.01" id="long_entry_trigger" name="long_entry_trigger" class="form-input form-input--call" placeholder="e.g. 45250" required>
+                </div>
+                <div class="form-group">
+                    <label for="long_script">Option Token / Symbol</label>
+                    <input type="text" id="long_script" name="long_script" class="form-input form-input--call" placeholder="e.g. BNF24MAY44000CE" required>
+                </div>
+                <div class="form-group">
+                    <label for="long_target">Target Price</label>
+                    <input type="number" step="0.01" id="long_target" name="long_target" class="form-input form-input--call" placeholder="e.g. 320" required>
+                </div>
+                <div class="form-group">
+                    <label for="long_stoploss">Stoploss</label>
+                    <input type="number" step="0.01" id="long_stoploss" name="long_stoploss" class="form-input form-input--call" placeholder="e.g. 185" required>
+                </div>
+                <div class="form-group">
+                    <label for="long_quantity">Quantity (Lots)</label>
+                    <input type="number" id="long_quantity" name="long_quantity" class="form-input form-input--call" placeholder="e.g. 2" min="1" required>
+                </div>
+            </div>
+
+            <!-- Put Entry -->
+            <div class="card animate-in">
+                <div class="card__header">
+                    <h3 class="card__title">📉 Put Entry Setup</h3>
+                    <span class="card__badge card__badge--put">SHORT</span>
+                </div>
+                <div class="form-group">
+                    <label for="short_entry_trigger">Trigger Level</label>
+                    <input type="number" step="0.01" id="short_entry_trigger" name="short_entry_trigger" class="form-input form-input--put" placeholder="e.g. 44800" required>
+                </div>
+                <div class="form-group">
+                    <label for="short_script">Option Token / Symbol</label>
+                    <input type="text" id="short_script" name="short_script" class="form-input form-input--put" placeholder="e.g. BNF24MAY44000PE" required>
+                </div>
+                <div class="form-group">
+                    <label for="short_target">Target Price</label>
+                    <input type="number" step="0.01" id="short_target" name="short_target" class="form-input form-input--put" placeholder="e.g. 250" required>
+                </div>
+                <div class="form-group">
+                    <label for="short_stoploss">Stoploss</label>
+                    <input type="number" step="0.01" id="short_stoploss" name="short_stoploss" class="form-input form-input--put" placeholder="e.g. 150" required>
+                </div>
+                <div class="form-group">
+                    <label for="short_quantity">Quantity (Lots)</label>
+                    <input type="number" id="short_quantity" name="short_quantity" class="form-input form-input--put" placeholder="e.g. 3" min="1" required>
+                </div>
+            </div>
+        </div>
+
+        <!-- Options -->
+        <div style="max-width: 500px; margin: var(--space-lg) auto;">
+            <label class="checkbox-wrapper">
+                <input type="checkbox" name="allow_put_after_11">
+                <span>Allow Put trades after 11:00 AM</span>
+            </label>
+        </div>
+
+        <!-- Submit -->
+        <div style="max-width: 500px; margin: var(--space-lg) auto;">
+            <button type="submit" class="btn btn--primary btn--lg btn--full">
+                🚀 Submit Trade Configuration
+            </button>
+        </div>
+    </form>
+
+    <!-- Executed Trades Table -->
+    <div class="card" style="margin-top: var(--space-xl);">
+        <div class="card__header">
+            <h3 class="card__title">📋 Executed Trades Log</h3>
+            <span class="card__badge" style="background: var(--accent-blue-soft); color: var(--accent-blue);">
+                {{ executed_trades|length }} trades
+            </span>
+        </div>
+        <div class="trade-table-wrapper">
+            <table class="trade-table">
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Side</th>
+                        <th>Token</th>
+                        <th>Entry Price</th>
+                        <th>Quantity</th>
+                        <th>Status</th>
+                        <th>P&L</th>
+                    </tr>
+                </thead>
+                <tbody id="executed-logs">
+                    {% for trade in executed_trades %}
+                    <tr>
+                        <td>{{ trade.timestamp|date:"H:i:s" }}</td>
+                        <td>
+                            <span class="status-badge status-badge--{{ trade.side|lower }}">
+                                {{ trade.side }}
+                            </span>
+                        </td>
+                        <td class="token-cell">{{ trade.token }}</td>
+                        <td>₹{{ trade.entry_price }}</td>
+                        <td>{{ trade.quantity }} lot{{ trade.quantity|pluralize:"s" }}</td>
+                        <td>
+                            <span class="status-badge status-badge--{{ trade.status|lower }}">
+                                {{ trade.get_status_display }}
+                            </span>
+                        </td>
+                        <td class="{% if trade.pnl > 0 %}pnl--positive{% elif trade.pnl < 0 %}pnl--negative{% endif %}">
+                            {% if trade.pnl != None %}
+                                {% if trade.pnl > 0 %}+{% endif %}₹{{ trade.pnl }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <!-- Demo mode JS will fill this -->
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% if not executed_trades and not demo_mode %}
+            <div class="empty-state">
+                <div class="empty-state__icon">📭</div>
+                <p class="empty-state__text">No trades executed yet</p>
+                <p class="empty-state__sub">Submit a trade configuration above to get started</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</main>
+
+<!-- Kill Switch Confirmation Modal -->
+<div class="modal-overlay" id="kill-modal">
+    <div class="modal">
+        <div class="modal__icon">🛑</div>
+        <h3 class="modal__title">Engage Kill Switch?</h3>
+        <p class="modal__desc">
+            This will immediately halt all active trading processes.
+            Any pending orders will be cancelled. This action cannot be undone.
+        </p>
+        <div class="modal__actions">
+            <button class="btn btn--ghost" data-action="cancel">Cancel</button>
+            <button class="btn btn--danger" data-action="confirm">Confirm Kill</button>
+        </div>
+    </div>
+</div>
+
+<!-- Shutdown Confirmation Modal -->
+<div class="modal-overlay" id="shutdown-modal">
+    <div class="modal">
+        <div class="modal__icon">⏻</div>
+        <h3 class="modal__title">Toggle Server State?</h3>
+        <p class="modal__desc">
+            This will start or stop the algo execution engine.
+            Active sessions will be terminated on shutdown.
+        </p>
+        <div class="modal__actions">
+            <button class="btn btn--ghost" data-action="cancel">Cancel</button>
+            <button class="btn btn--primary" data-action="confirm">Confirm</button>
+        </div>
+    </div>
+</div>
+{% endblock %}

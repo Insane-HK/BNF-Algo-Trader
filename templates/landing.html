@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+
+{% block title %}Bank Nifty Algo — Automated Options Trading System{% endblock %}
+
+{% block navbar %}
+<nav class="navbar">
+    <div class="navbar__brand">
+        <div class="navbar__brand-icon">⚡</div>
+        BNF AlgoTrader
+    </div>
+    <div class="navbar__actions">
+        <a href="/login/" class="btn btn--outline">Sign In</a>
+        <a href="/login/?demo=true" class="btn btn--primary">Try Demo →</a>
+    </div>
+</nav>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="hero__tag">🚀 Algorithmic Trading System</div>
+    <h1 class="hero__title">
+        Automate Your <span>Bank Nifty</span> Options Strategy
+    </h1>
+    <p class="hero__desc">
+        A full-stack trading dashboard built with Django for managing options strategies
+        with real-time monitoring, automated risk management, and instant kill-switch controls.
+    </p>
+    <div class="hero__actions">
+        <a href="/login/?demo=true" class="btn btn--primary btn--lg">🎯 Try Live Demo</a>
+        <a href="https://github.com" class="btn btn--ghost btn--lg" target="_blank">📂 View Source</a>
+    </div>
+</section>
+
+<!-- Feature Cards -->
+<section class="features">
+    <div class="features__grid">
+        <div class="card feature-card animate-in">
+            <div class="feature-card__icon feature-card__icon--green">📈</div>
+            <h3 class="feature-card__title">Dual-Leg Entry Setup</h3>
+            <p class="feature-card__desc">
+                Configure Call and Put options simultaneously with precise trigger levels,
+                target prices, and stoploss values for each leg.
+            </p>
+        </div>
+
+        <div class="card feature-card animate-in">
+            <div class="feature-card__icon feature-card__icon--red">🛑</div>
+            <h3 class="feature-card__title">Emergency Kill Switch</h3>
+            <p class="feature-card__desc">
+                Instantly halt all active algo processes with a single click.
+                Real-time confirmation with session state tracking.
+            </p>
+        </div>
+
+        <div class="card feature-card animate-in">
+            <div class="feature-card__icon feature-card__icon--blue">📊</div>
+            <h3 class="feature-card__title">Live Trade Monitor</h3>
+            <p class="feature-card__desc">
+                Track executed trades with real-time status updates, P&L calculations,
+                and historical execution logs.
+            </p>
+        </div>
+
+        <div class="card feature-card animate-in">
+            <div class="feature-card__icon feature-card__icon--purple">🏗️</div>
+            <h3 class="feature-card__title">Decoupled Architecture</h3>
+            <p class="feature-card__desc">
+                Management layer communicates with execution engine via a bridge,
+                enabling language-agnostic algo backends.
+            </p>
+        </div>
+
+        <div class="card feature-card animate-in">
+            <div class="feature-card__icon feature-card__icon--amber">🔐</div>
+            <h3 class="feature-card__title">Secure Authentication</h3>
+            <p class="feature-card__desc">
+                Django auth system with session management, password validation,
+                and role-based access control for multi-user trading.
+            </p>
+        </div>
+
+        <div class="card feature-card animate-in">
+            <div class="feature-card__icon feature-card__icon--green">⏰</div>
+            <h3 class="feature-card__title">Time-Based Rules</h3>
+            <p class="feature-card__desc">
+                Enforce trading window constraints — restrict Put trades before 11 AM
+                and define custom time-based execution rules.
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- Architecture -->
+<section class="architecture">
+    <h2 class="architecture__title">System Architecture</h2>
+    <div class="card architecture__diagram">
+┌─────────────────────────────────────────────────────┐
+│                   BROWSER (Trader)                   │
+│              Dashboard / Kill Switch UI              │
+└────────────────────────┬────────────────────────────┘
+                         │ HTTPS
+                         ▼
+┌─────────────────────────────────────────────────────┐
+│              DJANGO MANAGEMENT LAYER                 │
+│   ┌──────────┐  ┌──────────┐  ┌─────────────────┐  │
+│   │   Auth   │  │  Views   │  │  REST API (JSON) │  │
+│   └──────────┘  └──────────┘  └─────────────────┘  │
+│              ┌──────────────────┐                    │
+│              │   PostgreSQL DB  │                    │
+│              └────────┬─────────┘                    │
+└───────────────────────┼─────────────────────────────┘
+                        │ Bridge
+                        ▼
+┌─────────────────────────────────────────────────────┐
+│             EXECUTION ENGINE (Backend)               │
+│   ┌────────────┐  ┌──────────┐  ┌───────────────┐  │
+│   │ Market Data │  │ Algo Core│  │ Broker API    │  │
+│   └────────────┘  └──────────┘  └───────────────┘  │
+└─────────────────────────────────────────────────────┘</div>
+</section>
+
+<!-- Tech Stack -->
+<section class="tech-stack">
+    <h3 class="tech-stack__title">Built With</h3>
+    <div class="tech-stack__list">
+        <span class="tech-badge">🐍 Python 3.12</span>
+        <span class="tech-badge">🟢 Django 5.2</span>
+        <span class="tech-badge">🐘 PostgreSQL</span>
+        <span class="tech-badge">🎨 Vanilla CSS</span>
+        <span class="tech-badge">⚡ JavaScript</span>
+        <span class="tech-badge">🔒 Django Auth</span>
+        <span class="tech-badge">📦 WhiteNoise</span>
+        <span class="tech-badge">🚀 Gunicorn</span>
+        <span class="tech-badge">☁️ Render</span>
+    </div>
+</section>
+{% endblock %}
